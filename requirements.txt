@@ -1,0 +1,15 @@
+# Tested with Python 3.13 (Python 3.12 or newer should work). Install inside a virtual environment.
+# To open the walkthrough notebook: pip install notebook
+folium==1.0.0
+geopandas==1.2.1
+matplotlib==3.11.2
+networkx==3.7
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+pyproj==3.8.0
+pytest==9.2.0
+PyYAML==6.0.4
+requests==2.34.2
+shapely==2.2.0
+tabulate==0.10.0

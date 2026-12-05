@@ -1,0 +1,64 @@
+# Configuration for the whole experiment. Every random draw is driven by `seed`.
+seed: 42
+
+osm:
+  # Bundled OpenStreetMap snapshot, used when the Overpass API is unreachable.
+  snapshot: data/derby_rail_osm.json
+  graphml: data/derby_rail.graphml
+  # south, west, north, east (WGS84 degrees): Derby to Long Eaton corridor
+  bbox: [52.875, -1.49, 52.94, -1.25]
+  overpass_url: https://overpass-api.de/api/interpreter
+  crs: EPSG:27700          # British National Grid, units are metres
+
+route:
+  start_lonlat: [-1.4630, 52.9165]   # Derby station
+  end_lonlat: [-1.2873, 52.8850]     # near Long Eaton station (Sawley Junction)
+  intermediate_stop_frac: 0.30       # one station stop roughly where Spondon is
+
+simulation:
+  dt: 0.1                  # truth and odometer rate: 10 Hz
+  cruise_kmh: 100
+  station_area_kmh: 50     # speed limit for the first and last 1.5 km
+  station_area_m: 1500
+  accel: 0.5               # m/s^2
+  decel: 0.6               # m/s^2
+  dwell_s: 30
+  n_defects: 30
+  defect_min_spacing_m: 100
+
+gnss:
+  rate_hz: 1
+  sigma_m: 4.0             # white noise per axis
+  bias_sigma_m: 2.0        # slowly drifting bias, Gauss-Markov
+  bias_tau_s: 300
+  outlier_prob: 0.03       # multipath
+  outlier_range_m: [20, 50]
+  outages:                 # e.g. a cutting or bridge; start as a fraction of journey time
+    - {start_frac: 0.40, duration_s: 45}
+    - {start_frac: 0.72, duration_s: 60}
+
+odometer:
+  rate_hz: 10
+  scale_error: 0.015       # 1.5 % wheel wear, so distance drifts
+  sigma_mps: 0.05
+
+filters:
+  cv_accel_sigma: 1.0      # process noise of the constant-velocity model (m/s^2)
+  gnss_sigma_m: 5.0        # GNSS noise the 2D filters assume (white noise + bias lumped together)
+  gnss_white_sigma_m: 4.0  # white part, used by the 1D filter which models the bias separately
+  bias_sigma_m: 2.0        # bias model used by the 1D filter (matches the simulator)
+  bias_tau_s: 300
+  odo_sigma_mps: 0.15
+  gate_chi2_2d: 13.82      # 99.9 % chi-square, 2 dof
+  gate_chi2_1d: 10.83      # 99.9 % chi-square, 1 dof
+  max_consecutive_rejects: 5
+  scale_rw_sigma: 1.0e-4   # random walk of the odometer scale factor per second
+  hmm_sigma_z_m: 5.0
+  hmm_beta_m: 3.0
+  hmm_search_radius_m: 40.0
+  max_cross_track_m: 25.0
+
+evaluation:
+  sensitivity_seeds: [1, 2, 3, 4, 5, 6, 7, 8]
+  gnss_sigma_levels: [2.0, 4.0, 8.0, 12.0]
+  odo_scale_levels: [0.005, 0.015, 0.03, 0.05]
